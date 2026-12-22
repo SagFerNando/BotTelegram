@@ -1,5 +1,6 @@
 const CONFIG = require("../config/config");
-const NEGOCIO = require("../config/globals");
+const { getNegocio } = require("../config/globals");
+const sleep = require("../utils/sleep.js");
 
 const {
   verificarUsuarioEnCanal,
@@ -8,39 +9,34 @@ const {
 //-------------------------------------------------------------
 ///FUNCION DE OFERTAS DISPONIBLES
 //---------------------------------------------------------
-async function revisarOfertas(
-  nuevo,
-  bot,
-  chatId,
-  NEGOCIO,
-  sleep = (ms) => new Promise((res) => setTimeout(res, ms)),
-) {
-  const oferta1 = NEGOCIO.ofertas.primerMes;
-  const oferta2 = NEGOCIO.ofertas.masMeses;
-  if (oferta1.activa && nuevo) {
+async function revisarOfertas(nuevo, bot, chatId) {
+  const NEGOCIO = await getNegocio();
+  //console.log("DEBUG NEGOCIO:", NEGOCIO);
+
+  // A partir de aquí, TODO tu código funciona exactamente igual que antes:
+  if (NEGOCIO.ofertas.primerMes.activa && nuevo) {
     await bot.sendMessage(
       chatId,
-      ` 🔥SUSCRIPCION MENSUAL!
-
-        🔸 😈😈 POR TIEMPO LIMITADO! OPTEN TU ACCESO DEL PRIMER MES 
+      ` 
+        🔸¡¡APROVECHA!! ${NEGOCIO.ofertas.primerMes.descripcion}
         POR $${NEGOCIO.ofertas.primerMes.mxn}.00 MXN (PESOS) o $${NEGOCIO.ofertas.primerMes.usd} USD (DOLARES),
 
         Envia tu comprobante.
-        solo para nuevos miembros.`,
+        Solo para miembros nuevos. ${NEGOCIO.ofertas.masMeses.vigencia}`,
     );
 
     await sleep(1500);
   }
-  if (oferta2.activa) {
+  if (NEGOCIO.ofertas.masMeses.activa) {
     await bot.sendMessage(
       chatId,
-      ` 💦 OFERTA ESPECIAL!
+      ` 🔸 OFERTA ESPECIAL! ${NEGOCIO.ofertas.masMeses.descripcion}
 
-        🔸 🍆🍆 APROVECHA SOLO HOY! >>${NEGOCIO.ofertas.masMeses.meses} MESES << 
+        APROVECHA SOLO HOY! >> ${NEGOCIO.ofertas.masMeses.meses} MESES << 
         POR $${NEGOCIO.ofertas.masMeses.mxn}.00 MXN (PESOS) o $${NEGOCIO.ofertas.masMeses.usd} USD (DOLARES),
 
-        Envia tu comprobante Ya.
-        solo por tiempo limitado`,
+        Envia tu comprobante Ya!.
+        Solo por tiempo limitado, ${NEGOCIO.ofertas.masMeses.vigencia}`,
     );
     await sleep(1500);
   }
@@ -53,6 +49,7 @@ async function eliminarUsuario(bot, userId) {
   try {
     const miembro = await verificarUsuarioEnCanal(userId);
     // Se verifica si el usuario esta en el canal para poder eliminarlo correctamente
+    //AUN POR PROGRAMAR QUE HACER SI YA NO ESTA
     if (!miembro) {
       return {
         enviado: false,
@@ -98,6 +95,8 @@ Si deseas continuar disfrutando del contenido, puedes realizar nuevamente tu pag
 }
 
 async function recordarPago(bot, userId) {
+  const NEGOCIO = await getNegocio();
+
   try {
     // Se envia un solo mensaje con todos los datos para rehacer el pago, teniendo la opcion de cancelar
     await bot.sendMessage(

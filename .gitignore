@@ -19,3 +19,7 @@ logs/
 Thumbs.db
 
 test-suscripciones.js
+
+#comando de git para forzar pull en el Host:
+#git reset --hard origin/master
+#git pull

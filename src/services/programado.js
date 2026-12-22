@@ -6,12 +6,13 @@ const {
   obtenerSuscripcionesPorVencer,
 } = require("../data/suscripciones");
 const { obtenerUsuarioPorSuscripcionId } = require("../data/usuarios");
+const { obtenerOfertasActivas, desactivarOferta } = require("../data/ofertas");
 
 //funcion para iniciar el proceso de mantenimiento de cron
 function iniciarMantenimiento(bot) {
   // Ejecutar cada hora
-  cron.schedule(" */2 * * * *", async () => {
-    //cron.schedule(" 0 * * * *", async () => {
+  //cron.schedule(" */2 * * * *", async () => {
+  cron.schedule(" 0 * * * *", async () => {
     console.log("===== MANTENIMIENTO DE SUSCRIPCIONES =====");
     // Asegúrate de normalizar las fechas o trabajar con rangos según tu motor de BD
     const ahora = new Date();
@@ -130,6 +131,27 @@ function iniciarMantenimiento(bot) {
     } catch (error) {
       console.error("Error al expirar suscripciones pendientes:", error);
     }
+    // =====================================================
+    // 4. DESACTIVAR OFERTAS QUE YA VENCIERON
+    // =====================================================
+    try {
+      // 1. Obtener todas las ofertas que están activas actualmente
+      const ofertasActivas = await obtenerOfertasActivas();
+      console.log(`Promociones Activas detectadas: ${ofertasActivas.length}`);
+
+      for (const oferta of ofertasActivas) {
+        if (!oferta.vigencia_fin) continue;
+
+        const fechaFin = new Date(oferta.vigencia_fin);
+
+        if (fechaFin.getTime() <= ahora.getTime()) {
+          await desactivarOferta(oferta.id);
+          console.log(
+            `La promoción "${oferta.clave}" (ID: ${oferta.id}) ha vencido y fue desactivada.`,
+          );
+        }
+      }
+    } catch (error) {}
   });
 }
 

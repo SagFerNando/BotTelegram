@@ -1,6 +1,6 @@
 const sleep = require("../utils/sleep.js");
 const CONFIG = require("../config/config");
-const NEGOCIO = require("../config/globals");
+const { getNegocio } = require("../config/globals");
 const {
   crearPago,
   obtenerPagoPendientePorSuscripcion,
@@ -91,13 +91,9 @@ module.exports = (bot) => {
 
       if (opcion == "info") {
         //// REVISAR SI HAY OFERTAS
-        await revisarOfertas(
-          true,
-          bot,
-          msg.message.chat.id,
-          NEGOCIO,
-          sleep, // si ya tienes una función sleep definida
-        );
+        const NEGOCIO = await getNegocio();
+
+        await revisarOfertas(true, bot, msg.message.chat.id);
         return bot.sendMessage(
           msg.message.chat.id,
           `📘 Detalles del canal 🔞
@@ -154,6 +150,7 @@ module.exports = (bot) => {
             "estado",
             "activa",
           );
+          const NEGOCIO = await getNegocio();
 
           //verifica si el usuario tiene una suscripcion activa
           if (suscripcionActiva) {
@@ -230,13 +227,7 @@ module.exports = (bot) => {
 
           await sleep(1000);
           //// REVISAR SI HAY OFERTAS
-          await revisarOfertas(
-            true,
-            bot,
-            msg.message.chat.id,
-            NEGOCIO,
-            sleep, // si ya tienes una función sleep definida
-          );
+          await revisarOfertas(true, bot, msg.message.chat.id);
 
           return bot.sendMessage(
             msg.message.chat.id,
@@ -479,6 +470,7 @@ Si no deseas continuar o suscribirte, puedes cancelar en cualquier momento.`,
 
   bot.on("photo", async (msg) => {
     const userId = msg.from.id;
+    const NEGOCIO = await getNegocio();
 
     // -----------------------------------------
     // 1. Obtener usuario desde la BD

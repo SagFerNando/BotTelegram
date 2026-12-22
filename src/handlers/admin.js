@@ -1,7 +1,7 @@
 const supabase = require("../data/supabase");
 const sleep = require("../utils/sleep.js");
 const CONFIG = require("../config/config");
-const NEGOCIO = require("../config/globals");
+const { getNegocio } = require("../config/globals");
 const {
   obtenerUsuarioPorTelegramId,
   crear_ObtenerUsuario,
@@ -121,6 +121,7 @@ module.exports = (bot) => {
       // =========================================================
       // 6. CALCULAR FECHAS
       // =========================================================
+      const NEGOCIO = await getNegocio();
 
       const ahora = new Date();
       let fechaInicio;
@@ -221,7 +222,7 @@ module.exports = (bot) => {
         • Expira en 24 horas.
 
         📅 Tu suscripción está activa hasta:
-          ${fechalimit}`,
+          ${nuevafecha.toLocaleString("es-MX")}`,
         );
 
         await sleep(1200);
@@ -532,14 +533,14 @@ ${error.message}`,
     if (resultado.enviado) {
       return bot.sendMessage(
         msg.chat.id,
-        `✅ Recordatorio enviado correctamente.
+        `☑️ Usuario eliminado correctamente.
 
     👤 Usuario de Telegram: ${resultado.userId}`,
       );
     } else {
       return bot.sendMessage(
         msg.chat.id,
-        `❌ No fue posible enviar el recordatorio.
+        `❌ No fue posible eliminar al usuario.
 
     👤 Usuario de Telegram: ${resultado.userId}
     ⚠️ Error: ${resultado.error}`,
