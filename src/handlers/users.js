@@ -528,7 +528,15 @@ Si no deseas continuar o suscribirte, puedes cancelar en cualquier momento.`,
       // 5. Determinar tipo de pago
       // -----------------------------------------
       let tipoPago;
-      if (suscripcion.estado == "activa") {
+      const huboSuscripcion = obtenerSuscripcion(
+        usuario.id,
+        "estado",
+        "vencida",
+      );
+      if (
+        suscripcion.estado == "activa" ||
+        huboSuscripcion?.estado == "vencida"
+      ) {
         tipoPago = "renovacion";
       } else {
         tipoPago = "nueva_suscripcion";
